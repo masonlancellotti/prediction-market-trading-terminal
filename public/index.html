@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PMT — PREDICTION MARKET TERMINAL</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2016%2016'%3E%3Crect%20width='16'%20height='16'%20fill='%23000'/%3E%3Crect%20x='0'%20y='13'%20width='16'%20height='2'%20fill='%23ff9900'/%3E%3Ctext%20x='8'%20y='11'%20font-family='monospace'%20font-size='10'%20fill='%23ff9900'%20text-anchor='middle'%3EP%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="/css/terminal.css">
+</head>
+<body>
+
+  <header id="topbar">
+    <div id="ctx-security"></div>
+    <div id="cmd-wrap">
+      <span id="cmd-prompt">&gt;</span>
+      <input id="cmdline" type="text" autocomplete="off" spellcheck="false"
+             placeholder="ENTER COMMAND, E.G. MOST &lt;GO&gt;">
+      <span id="go-hint">&lt;GO&gt;</span>
+      <div id="autocomplete" class="hidden"></div>
+    </div>
+    <div id="clocks">
+      <span class="clk">NY <b id="clk-ny"></b></span>
+      <span class="clk">LON <b id="clk-lon"></b></span>
+      <span class="clk">TOK <b id="clk-tok"></b></span>
+    </div>
+  </header>
+
+  <nav id="fkeys"></nav>
+
+  <main id="workspace">
+    <section class="panel" id="panel-1" data-panel="1">
+      <div class="panel-hdr">
+        <span class="p-num">1</span><span class="p-fn"></span><span class="p-title"></span>
+        <span class="p-sec"></span><span class="p-status"></span>
+      </div>
+      <div class="panel-body"><div class="panel-msg blink">CONNECTING…</div></div>
+    </section>
+    <section class="panel" id="panel-2" data-panel="2">
+      <div class="panel-hdr">
+        <span class="p-num">2</span><span class="p-fn"></span><span class="p-title"></span>
+        <span class="p-sec"></span><span class="p-status"></span>
+      </div>
+      <div class="panel-body"><div class="panel-msg blink">CONNECTING…</div></div>
+    </section>
+    <section class="panel" id="panel-3" data-panel="3">
+      <div class="panel-hdr">
+        <span class="p-num">3</span><span class="p-fn"></span><span class="p-title"></span>
+        <span class="p-sec"></span><span class="p-status"></span>
+      </div>
+      <div class="panel-body"><div class="panel-msg blink">CONNECTING…</div></div>
+    </section>
+    <section class="panel" id="panel-4" data-panel="4">
+      <div class="panel-hdr">
+        <span class="p-num">4</span><span class="p-fn"></span><span class="p-title"></span>
+        <span class="p-sec"></span><span class="p-status"></span>
+      </div>
+      <div class="panel-body"><div class="panel-msg blink">CONNECTING…</div></div>
+    </section>
+  </main>
+
+  <div id="tape"><div id="tape-track"></div></div>
+
+  <footer id="statusbar">
+    <span id="st-conn"></span>
+    <span id="st-msg"></span>
+    <span id="st-legal">SIMULATED TRADING · DATA VIA PUBLIC APIS · NOT AFFILIATED WITH BLOOMBERG/KALSHI/POLYMARKET</span>
+    <span id="st-date"></span>
+  </footer>
+
+  <script type="module" src="/js/main.js"></script>
+</body>
+</html>

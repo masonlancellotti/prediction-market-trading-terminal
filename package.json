@@ -1,0 +1,14 @@
+{
+  "name": "prediction-market-trading-terminal",
+  "version": "1.0.0",
+  "description": "Bloomberg-style terminal for prediction markets — live Kalshi + Polymarket data, command-line driven, local paper trading. Zero dependencies.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "start": "node server.js",
+    "start:offline": "node server.js --offline",
+    "test": "node --test test/server.test.js"
+  }
+}

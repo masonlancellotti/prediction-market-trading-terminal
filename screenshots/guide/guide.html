@@ -1,0 +1,640 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Prediction Market Terminal — User Guide</title>
+<style>
+  :root{
+    --ink:#1b1e23; --ink2:#3c4149; --dim:#6b7280; --line:#d7dbe0; --line2:#e8ebef;
+    --amber:#b26a00; --amber-soft:#f4ede2; --amber-line:#e3b877;
+    --green:#177245; --red:#b3261e; --cyan:#1f6f9e;
+    --paper:#ffffff; --chip:#f3f5f7;
+  }
+  *{box-sizing:border-box;}
+  @page{ size:Letter; margin:15mm 14mm 15mm 14mm; }
+  html,body{margin:0;padding:0;background:var(--paper);}
+  body{
+    color:var(--ink);
+    font:10.6pt/1.5 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-print-color-adjust:exact; print-color-adjust:exact;
+  }
+  h1,h2,h3,h4{font-weight:700;line-height:1.18;margin:0;color:var(--ink);}
+  p{margin:0 0 8px;}
+  a{color:var(--cyan);text-decoration:none;}
+  code,kbd,.mono{font-family:"Consolas","Cascadia Mono","SF Mono",Menlo,monospace;}
+
+  /* ---- inline components ---- */
+  .cmd{
+    font-family:"Consolas","Cascadia Mono",monospace;
+    background:var(--amber-soft); color:#7a4a00; border:1px solid var(--amber-line);
+    border-radius:3px; padding:.5px 5px; font-size:.86em; white-space:nowrap;
+  }
+  kbd{
+    font-family:"Consolas","Cascadia Mono",monospace; font-size:.82em;
+    background:#fff; border:1px solid #c3c8ce; border-bottom-width:2px; border-radius:4px;
+    padding:1px 6px; color:#31363d; white-space:nowrap; box-shadow:0 1px 0 #eceef1;
+  }
+  .badge{display:inline-block;width:15px;height:15px;line-height:15px;text-align:center;
+    font:700 10px/15px "Consolas",monospace;border-radius:2px;vertical-align:middle;}
+  .badge.k{background:#3a2c05;color:#ffcf6b;}
+  .badge.p{background:#082436;color:#7ec7f5;}
+
+  /* ---- section chrome ---- */
+  .part{break-before:page;}
+  .kicker{font:700 8.5pt/1 "Consolas",monospace;letter-spacing:.16em;color:var(--amber);
+    text-transform:uppercase;margin-bottom:6px;}
+  h2.sec{font-size:19pt;letter-spacing:-.01em;margin:0 0 3px;}
+  h2.sec .num{color:var(--amber);font-variant-numeric:tabular-nums;}
+  .sec-rule{height:2px;background:linear-gradient(90deg,var(--amber) 0 46px,var(--line) 46px);
+    margin:9px 0 15px;border:0;}
+  h3{font-size:12.5pt;margin:16px 0 5px;}
+  h2.sec, h3, h4{break-after:avoid;}
+  .lead{font-size:11.4pt;color:var(--ink2);margin-bottom:12px;}
+
+  /* ---- figures ---- */
+  figure{margin:12px 0 14px;break-inside:avoid;}
+  .shot{border:1px solid #cfd3d8;background:#000;border-radius:5px;overflow:hidden;
+    box-shadow:0 2px 6px rgba(20,24,31,.16);}
+  .shot img{display:block;width:100%;}
+  .shot.crop{overflow:hidden;width:100%;}
+  .shot.crop img{width:100%;height:100%;object-fit:cover;object-position:top center;}
+  figcaption{font-size:8.7pt;color:var(--dim);margin-top:6px;padding-left:2px;}
+  figcaption b{color:var(--ink2);font-weight:700;}
+
+  /* ---- function blocks ---- */
+  .fn{break-inside:avoid;margin:0 0 6px;}
+  .fnhead{display:flex;align-items:baseline;gap:10px;margin:18px 0 2px;break-after:avoid;}
+  .fnhead .keycap{font:700 8pt/1 "Consolas",monospace;color:#fff;background:var(--amber);
+    border-radius:3px;padding:3px 6px;letter-spacing:.03em;white-space:nowrap;transform:translateY(-1px);}
+  .fnhead .keycap.none{background:#8a9099;}
+  .fnhead h3{margin:0;font-size:13pt;}
+  .fnhead .mn{font-family:"Consolas",monospace;color:var(--amber);font-weight:700;}
+  .purpose{color:var(--ink2);margin:2px 0 4px;}
+  .uselist{margin:6px 0 4px;padding-left:18px;}
+  .uselist li{margin:0 0 3px;}
+  .keys{font-size:9pt;color:var(--dim);margin-top:4px;}
+  .keys b{color:var(--ink2);}
+
+  /* ---- tables ---- */
+  table.ref{width:100%;border-collapse:collapse;margin:8px 0 14px;font-size:9.6pt;}
+  table.ref th{ text-align:left;background:#f4f6f8;color:var(--ink2);
+    font:700 8pt/1.3 "Consolas",monospace;letter-spacing:.05em;text-transform:uppercase;
+    padding:6px 8px;border-bottom:1.5px solid var(--line);}
+  table.ref td{padding:5px 8px;border-bottom:1px solid var(--line2);vertical-align:top;}
+  table.ref tr:nth-child(even) td{background:#fafbfc;}
+  table.ref td.mn{font-family:"Consolas",monospace;color:var(--amber);font-weight:700;white-space:nowrap;}
+  table.ref td.k{font-family:"Consolas",monospace;color:var(--ink2);white-space:nowrap;}
+
+  /* ---- callouts ---- */
+  .box{border:1px solid var(--line);border-left:3px solid var(--amber);background:#fbfaf7;
+    border-radius:0 4px 4px 0;padding:9px 13px;margin:12px 0;font-size:9.9pt;break-inside:avoid;}
+  .box.note{border-left-color:#8a9099;background:#fafbfc;}
+  .box.warn{border-left-color:var(--red);background:#fdf6f5;}
+  .box .lbl{font:700 8pt/1 "Consolas",monospace;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--amber);margin-bottom:4px;}
+  .box.note .lbl{color:#586170;}
+  .box.warn .lbl{color:var(--red);}
+
+  /* ---- cover ---- */
+  .cover{height:244mm;display:flex;flex-direction:column;break-after:page;}
+  .cover .mark{font:700 30pt/1 "Consolas",monospace;color:var(--amber);}
+  .cover .mark .cur{animation:none;}
+  .cover-top{flex:0 0 auto;}
+  .cover h1{font-size:33pt;letter-spacing:-.02em;margin:20px 0 6px;line-height:1.04;}
+  .cover .sub{font-size:14pt;color:var(--ink2);font-weight:400;}
+  .cover .hero{margin:26px 0 0;}
+  .cover-foot{margin-top:auto;padding-top:16px;border-top:1px solid var(--line);
+    display:flex;justify-content:space-between;align-items:flex-end;font-size:9pt;color:var(--dim);}
+  .cover-foot .rev{font-family:"Consolas",monospace;letter-spacing:.08em;text-transform:uppercase;}
+  .disclaim{font-size:8.4pt;color:var(--dim);max-width:62%;line-height:1.45;}
+
+  /* ---- TOC ---- */
+  .toc{margin:6px 0 0;}
+  .toc ol{list-style:none;margin:0;padding:0;counter-reset:toc;}
+  .toc li{display:flex;align-items:baseline;gap:12px;padding:9px 0;border-bottom:1px solid var(--line2);}
+  .toc .n{font:700 11pt/1 "Consolas",monospace;color:var(--amber);width:26px;flex:0 0 26px;}
+  .toc .t{font-size:11.5pt;font-weight:600;}
+  .toc .d{color:var(--dim);font-size:9.4pt;margin-left:auto;text-align:right;max-width:46%;}
+
+  /* ---- anatomy diagram ---- */
+  .anat{position:relative;break-inside:avoid;}
+  .anat .marker{position:absolute;width:19px;height:19px;border-radius:50%;
+    background:var(--amber);color:#fff;font:700 10px/19px "Consolas",monospace;text-align:center;
+    box-shadow:0 0 0 2px #fff,0 1px 3px rgba(0,0,0,.4);transform:translate(-50%,-50%);}
+  .legend{margin:12px 0 0;columns:2;column-gap:22px;font-size:9.6pt;}
+  .legend div{break-inside:avoid;margin:0 0 6px;padding-left:26px;position:relative;}
+  .legend .ln{position:absolute;left:0;top:0;width:18px;height:18px;border-radius:50%;
+    background:var(--amber);color:#fff;font:700 9.5px/18px "Consolas",monospace;text-align:center;}
+  .legend b{color:var(--ink);}
+
+  .two{display:flex;gap:16px;}
+  .two>div{flex:1;}
+  .tag{font:700 7.5pt/1 "Consolas",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--amber);}
+  hr.soft{border:0;border-top:1px solid var(--line2);margin:16px 0;}
+  .small{font-size:9pt;color:var(--dim);}
+  ol.steps{padding-left:20px;margin:8px 0;}
+  ol.steps li{margin:0 0 7px;}
+  ol.steps li b{color:var(--ink);}
+</style>
+</head>
+<body>
+
+<!-- ============================ COVER ============================ -->
+<section class="cover">
+  <div class="cover-top">
+    <div class="mark">&gt;_</div>
+    <div class="kicker" style="margin-top:14px;">Command Terminal for Prediction Markets</div>
+    <h1>Prediction Market<br>Terminal</h1>
+    <div class="sub">User Guide &amp; Function Reference</div>
+  </div>
+
+  <figure class="hero" style="margin-bottom:0;">
+    <div class="shot"><img src="01-overview.png" alt="The terminal at a glance"></div>
+    <figcaption>The default workspace — four live panels, a command line, the function bar, and a scrolling ticker tape.</figcaption>
+  </figure>
+
+  <div class="cover-foot">
+    <div class="disclaim">
+      Educational, simulated trading only — no real orders are placed and no funds are at risk.
+      Market data comes from the public Kalshi and Polymarket APIs and is delayed by caching.
+      Not affiliated with, endorsed by, or connected to Bloomberg, Kalshi, or Polymarket.
+    </div>
+    <div class="rev">Rev. 1.0 · July 2026</div>
+  </div>
+</section>
+
+<!-- ============================ TOC ============================ -->
+<section class="part">
+  <div class="kicker">Contents</div>
+  <h2 class="sec">What&rsquo;s inside</h2>
+  <hr class="sec-rule">
+  <div class="toc">
+    <ol>
+      <li><span class="n">1</span><span class="t">Introduction</span><span class="d">What the terminal is, prediction markets, reading a price</span></li>
+      <li><span class="n">2</span><span class="t">Getting started</span><span class="d">Install, launch, and the anatomy of the screen</span></li>
+      <li><span class="n">3</span><span class="t">The command model</span><span class="d">Grammar, autocomplete, keyboard map, the current security</span></li>
+      <li><span class="n">4</span><span class="t">Panels &amp; layout</span><span class="d">The 2&times;2 workspace, active panel, zoom</span></li>
+      <li><span class="n">5</span><span class="t">Function reference</span><span class="d">Every function, with a screenshot and how to use it</span></li>
+      <li><span class="n">6</span><span class="t">A worked example</span><span class="d">From a market idea to a paper trade and back</span></li>
+      <li><span class="n">7</span><span class="t">Tips &amp; FAQ</span><span class="d">Delays, cents, resetting the paper account</span></li>
+    </ol>
+  </div>
+
+  <div class="box note" style="margin-top:22px;">
+    <div class="lbl">Conventions used in this guide</div>
+    Commands you type appear as <span class="cmd">MOST&nbsp;POLITICS</span>. Keys appear as <kbd>F2</kbd>,
+    <kbd>Ctrl</kbd>+<kbd>M</kbd>, or <kbd>Enter</kbd>. Venue badges are
+    <span class="badge k">K</span>&nbsp;Kalshi and <span class="badge p">P</span>&nbsp;Polymarket.
+    Prices are shown in <b>cents</b> — a market at <b>45.5</b> implies a 45.5% chance.
+  </div>
+</section>
+
+<!-- ============================ 1. INTRO ============================ -->
+<section class="part">
+  <div class="kicker">Part 1</div>
+  <h2 class="sec"><span class="num">1.</span>&nbsp;Introduction</h2>
+  <hr class="sec-rule">
+
+  <p class="lead">Prediction Market Terminal is a Bloomberg-style command terminal that brings live
+  markets from Kalshi and Polymarket into one dense, keyboard-driven workspace — and lets you
+  paper-trade them with a simulated&nbsp;$10,000 account.</p>
+
+  <p>Everything is driven from a single command line and a row of function keys, laid out across four
+  independent panels. You can screen the most active markets, chart price history, read the order book,
+  place simulated orders, and track a live-marked positions blotter — without leaving the keyboard.</p>
+
+  <h3>What is a prediction market?</h3>
+  <p>A prediction market is a marketplace of contracts that pay out based on the outcome of a real-world
+  event — an election, a match, an economic release. Each contract settles at 100&cent; if the event
+  happens (<b>YES</b>) and 0&cent; if it doesn&rsquo;t (<b>NO</b>). Because of that, the live price behaves
+  like a probability: a contract trading at <b>45.5&cent;</b> reflects a market-implied <b>~45.5% chance</b>.</p>
+
+  <h3>Reading a price</h3>
+  <p>Throughout the terminal, prices are displayed in <b>cents from 0 to 100</b>, to one decimal place.
+  A change of <span style="color:var(--green);font-weight:700;">+2.9</span> means the implied probability rose
+  2.9 points; a red value means it fell. Volumes are abbreviated
+  (<span class="mono">921K</span>, <span class="mono">45.3M</span>, <span class="mono">1.2B</span>) and times are 24-hour local.</p>
+
+  <div class="two" style="margin-top:14px;">
+    <div>
+      <div class="tag">Live data, delayed</div>
+      <p class="small" style="margin-top:4px;">Quotes come from the public Kalshi and Polymarket APIs
+      through a local proxy and are cached for a few seconds. The workspace refreshes roughly every
+      10&nbsp;seconds — it is <b>not</b> a real-time trading feed.</p>
+    </div>
+    <div>
+      <div class="tag">Paper only</div>
+      <p class="small" style="margin-top:4px;">Orders are simulated locally against the live top of book.
+      No real orders are ever sent and no money is at risk. Your paper cash, positions, and watchlist
+      persist in the browser.</p>
+    </div>
+  </div>
+
+  <div class="box">
+    <div class="lbl">The two venues</div>
+    Markets carry a one-letter venue badge everywhere they appear:
+    <span class="badge k">K</span> for <b>Kalshi</b> (US-regulated, ticker-based, e.g.
+    <span class="mono">KXNEXTAG-29-TBLA</span>) and <span class="badge p">P</span> for <b>Polymarket</b>
+    (slug-based, e.g. <span class="mono">FIFWC-PRT-HRV-2026-07-02-PRT</span>). The terminal normalizes both
+    into one consistent model so you can screen, chart, and trade them side by side.
+  </div>
+</section>
+
+<!-- ============================ 2. GETTING STARTED ============================ -->
+<section class="part">
+  <div class="kicker">Part 2</div>
+  <h2 class="sec"><span class="num">2.</span>&nbsp;Getting started</h2>
+  <hr class="sec-rule">
+
+  <h3>Launch the terminal</h3>
+  <p>The terminal is a small local application: a zero-dependency Node.js server that also proxies the
+  market APIs. You need <b>Node.js</b> and a modern browser.</p>
+  <ol class="steps">
+    <li>Open a terminal in the project folder and run <span class="cmd">npm start</span>
+        (equivalently <span class="cmd">node server.js</span>).</li>
+    <li>The server prints a banner and listens on port <b>8787</b>.</li>
+    <li>Open <a href="http://localhost:8787">http://localhost:8787</a> in your browser.</li>
+  </ol>
+  <p>On load, the workspace boots into a default layout: <b>Most Active</b>, <b>Market Overview</b>,
+  <b>News</b>, and a <b>Price Graph</b> of the day&rsquo;s top market. Data begins streaming in within a
+  second or two.</p>
+
+  <h3>Anatomy of the screen</h3>
+  <p>Every part of the terminal is on screen at once. The regions below stay fixed while the four panels
+  in the middle change with whatever functions you load.</p>
+
+  <figure>
+    <div class="anat">
+      <div class="shot"><img src="01-overview.png" alt="Annotated overview of the terminal"></div>
+      <span class="marker" style="left:46%;top:2.6%;">1</span>
+      <span class="marker" style="left:6%;top:2.6%;">2</span>
+      <span class="marker" style="left:90%;top:2.6%;">3</span>
+      <span class="marker" style="left:20%;top:6.2%;">4</span>
+      <span class="marker" style="left:26%;top:9.6%;">5</span>
+      <span class="marker" style="left:50%;top:96.4%;">6</span>
+      <span class="marker" style="left:88%;top:99.0%;">7</span>
+    </div>
+    <div class="legend">
+      <div><span class="ln">1</span><b>Command line.</b> Type a function or a security and press <kbd>Enter</kbd> (the <span class="mono">&lt;GO&gt;</span> key).</div>
+      <div><span class="ln">2</span><b>Context security.</b> The terminal&rsquo;s current global market focus.</div>
+      <div><span class="ln">3</span><b>World clocks.</b> New York, London, and Tokyo.</div>
+      <div><span class="ln">4</span><b>Function bar.</b> <kbd>F1</kbd>&ndash;<kbd>F10</kbd> load functions into the active panel.</div>
+      <div><span class="ln">5</span><b>Panels.</b> Four workspaces in a 2&times;2 grid; the amber-bordered one is active.</div>
+      <div><span class="ln">6</span><b>Ticker tape.</b> Continuously scrolling quotes for the most active markets.</div>
+      <div><span class="ln">7</span><b>Status bar.</b> Venue health and latency, messages, the clock, and the disclaimer.</div>
+    </div>
+    <figcaption><b>Figure 1.</b> The terminal at a glance, with the seven fixed regions labeled.</figcaption>
+  </figure>
+</section>
+
+<!-- ============================ 3. COMMAND MODEL ============================ -->
+<section class="part">
+  <div class="kicker">Part 3</div>
+  <h2 class="sec"><span class="num">3.</span>&nbsp;The command model</h2>
+  <hr class="sec-rule">
+
+  <p class="lead">The command line is the fastest way to drive the terminal. It understands functions,
+  securities, and a few shorthands — and it reads in the classic security-first order.</p>
+
+  <h3>Grammar</h3>
+  <table class="ref">
+    <thead><tr><th style="width:34%">You type</th><th>What happens</th></tr></thead>
+    <tbody>
+      <tr><td class="mn">MOST</td><td>Run a function on its own.</td></tr>
+      <tr><td class="mn">MOST&nbsp;POLITICS</td><td>Run a function with arguments (here, filter to a category).</td></tr>
+      <tr><td class="mn">N&nbsp;BITCOIN</td><td>Arguments can be free text — this searches the news for &ldquo;bitcoin.&rdquo;</td></tr>
+      <tr><td class="mn">KXNEXTAG-29-TBLA&nbsp;DES</td><td><b>Security first</b>, then a function — opens that market&rsquo;s Description.</td></tr>
+      <tr><td class="mn">K:KXNEXTAG-29-TBLA</td><td>A security on its own opens its Description (<span class="mono">DES</span>).</td></tr>
+      <tr><td class="mn">12</td><td>A number <span class="mono">1</span>&ndash;<span class="mono">99</span> selects that row in the active panel.</td></tr>
+      <tr><td class="mn">world cup final</td><td>Anything else runs a <b>search</b> across both venues.</td></tr>
+    </tbody>
+  </table>
+  <p class="small">A <b>security token</b> is a <span class="mono">K:</span>/<span class="mono">P:</span> id, a Kalshi
+  ticker, or any market the terminal can resolve by name.</p>
+
+  <h3>Autocomplete &amp; history</h3>
+  <p>As you type, a dropdown suggests matching <b>functions</b> (amber) and up to eight <b>markets</b>
+  (venue badge, ticker, and title). Navigate with <kbd>&uarr;</kbd>/<kbd>&darr;</kbd>, complete with
+  <kbd>Tab</kbd>, run with <kbd>Enter</kbd>, dismiss with <kbd>Esc</kbd> — or click a row. At an empty
+  prompt, <kbd>&uarr;</kbd>/<kbd>&darr;</kbd> walk your last 50 commands. And you never have to click
+  first: any printable key focuses the command line automatically.</p>
+
+  <figure>
+    <div class="shot crop" style="aspect-ratio:1600/560;">
+      <img src="13-cmdline.png" alt="Command line with autocomplete open">
+    </div>
+    <figcaption><b>Figure 2.</b> Typing <span class="mono">MO</span> surfaces the <span class="mono">MOST</span> and
+    <span class="mono">MOV</span> functions above matching markets, each with its venue badge.</figcaption>
+  </figure>
+
+  <h3>Functions at a glance</h3>
+  <table class="ref">
+    <thead><tr><th style="width:12%">FN</th><th style="width:12%">Key</th><th style="width:26%">Title</th><th>Purpose</th></tr></thead>
+    <tbody>
+      <tr><td class="mn">HELP</td><td class="k">F1</td><td>Terminal Guide</td><td>Function list, keyboard map, legal note.</td></tr>
+      <tr><td class="mn">MOST</td><td class="k">F2</td><td>Most Active</td><td>Top markets by 24h volume; optional category filter.</td></tr>
+      <tr><td class="mn">MOV</td><td class="k">F3</td><td>Movers</td><td>Biggest 24h moves; gainers / losers toggle.</td></tr>
+      <tr><td class="mn">WEI</td><td class="k">F4</td><td>Market Overview</td><td>Per-category aggregates across the whole board.</td></tr>
+      <tr><td class="mn">N</td><td class="k">F5</td><td>News</td><td>Headlines; <span class="mono">N &lt;query&gt;</span> or <span class="mono">N &lt;security&gt;</span>.</td></tr>
+      <tr><td class="mn">W</td><td class="k">F6</td><td>Watchlist</td><td>Your saved markets; <kbd>A</kbd> adds, <kbd>X</kbd> removes.</td></tr>
+      <tr><td class="mn">POS</td><td class="k">F7</td><td>Positions</td><td>Paper blotter, P&amp;L marked live.</td></tr>
+      <tr><td class="mn">TKT</td><td class="k">F8</td><td>Order Ticket</td><td>Paper order entry for the current security.</td></tr>
+      <tr><td class="mn">DES</td><td class="k">F9</td><td>Description</td><td>Full detail for the current security.</td></tr>
+      <tr><td class="mn">GP</td><td class="k">F10</td><td>Price Graph</td><td>Price history chart; 1D / 1W / 1M / ALL.</td></tr>
+      <tr><td class="mn">BK</td><td class="k">&mdash;</td><td>Order Book</td><td>Depth of book (also answers <span class="mono">ALLQ</span>).</td></tr>
+      <tr><td class="mn">SRCH</td><td class="k">&mdash;</td><td>Search</td><td>Any free text routes here.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Keyboard map</h3>
+  <table class="ref">
+    <thead><tr><th style="width:30%">Key</th><th>Action</th></tr></thead>
+    <tbody>
+      <tr><td class="k">F1 &ndash; F10</td><td>Load a function into the active panel.</td></tr>
+      <tr><td class="k">Ctrl + 1&hellip;4</td><td>Select panel 1&ndash;4 (make it active).</td></tr>
+      <tr><td class="k">Ctrl + M &nbsp;/&nbsp; dbl-click header</td><td>Zoom the active panel full-screen.</td></tr>
+      <tr><td class="k">&uarr; / &darr;</td><td>Move the row selection in lists · command history at an empty prompt.</td></tr>
+      <tr><td class="k">Enter</td><td>Open the selected row (Description) · execute the command line.</td></tr>
+      <tr><td class="k">1 &ndash; 99</td><td>Select row <i>n</i> in the active panel.</td></tr>
+      <tr><td class="k">A</td><td>Add the selected market to your watchlist.</td></tr>
+      <tr><td class="k">X</td><td>Remove the selected row (Watchlist panel).</td></tr>
+      <tr><td class="k">G / L</td><td>Gainers / losers toggle (Movers).</td></tr>
+      <tr><td class="k">1 / W / M / A &middot; C</td><td>Chart range · line/candle toggle (Price Graph).</td></tr>
+      <tr><td class="k">G / B / T / A</td><td>Jump to Graph / Book / Ticket / +Watch (Description).</td></tr>
+      <tr><td class="k">Tab / Esc</td><td>Complete / close autocomplete.</td></tr>
+    </tbody>
+  </table>
+
+</section>
+
+<!-- ============================ 4. PANELS ============================ -->
+<section class="part">
+  <div class="kicker">Part 4</div>
+  <h2 class="sec"><span class="num">4.</span>&nbsp;Panels &amp; layout</h2>
+  <hr class="sec-rule">
+
+  <p class="lead">The workspace is a 2&times;2 grid of four independent panels. Each can hold any function,
+  so you might chart one market while reading the order book of another and screening a third.</p>
+
+  <div class="box">
+    <div class="lbl">The current security</div>
+    Each panel remembers its own last-loaded market, and the terminal keeps one <b>global</b> current
+    security (shown top-left). A function that needs a security but isn&rsquo;t given one uses the
+    panel&rsquo;s security, then the global one. If neither exists it prompts:
+    <span class="mono">SPECIFY A SECURITY, E.G. GP K:KXELONMARS-99</span>.
+  </div>
+
+  <h3>The active panel</h3>
+  <p>Exactly one panel is <b>active</b> at a time, marked by an amber border and a highlighted number.
+  Function keys and commands always load into the active panel. Click any panel — or press
+  <kbd>Ctrl</kbd>+<kbd>1</kbd> through <kbd>Ctrl</kbd>+<kbd>4</kbd> — to make it active.</p>
+
+  <h3>Zoom</h3>
+  <p>Press <kbd>Ctrl</kbd>+<kbd>M</kbd> or double-click a panel&rsquo;s header to <b>zoom</b> it to
+  full-screen; do it again to restore the grid. Zoom is ideal for studying a chart or a deep order book.
+  The function screenshots in Part 5 are all shown zoomed.</p>
+
+  <div class="box note">
+    <div class="lbl">Default layout</div>
+    On boot the panels load <b>Most Active</b> (P1), <b>Market Overview</b> (P2), <b>News</b> (P3), and a
+    <b>Price Graph</b> of the top market (P4). Load anything over them at any time — the layout is yours.
+  </div>
+</section>
+
+<!-- ============================ 5. FUNCTION REFERENCE ============================ -->
+<section class="part">
+  <div class="kicker">Part 5</div>
+  <h2 class="sec"><span class="num">5.</span>&nbsp;Function reference</h2>
+  <hr class="sec-rule">
+  <p class="lead">Each function below is shown zoomed to full-screen. Functions are grouped by what
+  you&rsquo;re trying to do: discover markets, track them, analyze one, and paper-trade it.</p>
+
+  <h3 style="color:var(--amber);border-bottom:1px solid var(--amber-line);padding-bottom:4px;">A · Discover markets</h3>
+
+  <!-- MOST -->
+  <div class="fn">
+    <div class="fnhead"><span class="keycap">F2</span><h3>Most Active <span class="mn">&nbsp;MOST</span></h3></div>
+    <p class="purpose">The top markets by 24-hour volume across both venues — the terminal&rsquo;s front page.</p>
+    <figure>
+      <div class="shot"><img src="02-most.png" alt="Most Active"></div>
+      <figcaption><b>Figure 3.</b> Most Active, zoomed. Columns: rank, venue, ticker, title, last, 24h change, and 24h volume. The footer totals the board.</figcaption>
+    </figure>
+    <ul class="uselist">
+      <li>Add a category to filter, e.g. <span class="cmd">MOST POLITICS</span> or <span class="cmd">MOST CRYPTO</span>.</li>
+      <li>Select a row with <kbd>&uarr;</kbd>/<kbd>&darr;</kbd> or by typing its number, then <kbd>Enter</kbd> to open its Description.</li>
+      <li>Press <kbd>A</kbd> on any row to add that market to your watchlist.</li>
+    </ul>
+  </div>
+
+  <!-- MOV -->
+  <div class="fn">
+    <div class="fnhead"><span class="keycap">F3</span><h3>Movers <span class="mn">&nbsp;MOV</span></h3></div>
+    <p class="purpose">The biggest 24-hour price moves, filtered to markets with real liquidity.</p>
+    <figure>
+      <div class="shot crop" style="aspect-ratio:1600/610;"><img src="03-mov.png" alt="Movers"></div>
+      <figcaption><b>Figure 4.</b> Movers in gainers mode. Press <kbd>G</kbd> for gainers and <kbd>L</kbd> for losers.</figcaption>
+    </figure>
+    <div class="keys"><b>Keys:</b> <kbd>G</kbd> gainers · <kbd>L</kbd> losers · <kbd>&uarr;</kbd>/<kbd>&darr;</kbd> select · <kbd>Enter</kbd> open · <kbd>A</kbd> watch.</div>
+  </div>
+
+  <!-- WEI -->
+  <div class="fn">
+    <div class="fnhead"><span class="keycap">F4</span><h3>Market Overview <span class="mn">&nbsp;WEI</span></h3></div>
+    <p class="purpose">A bird&rsquo;s-eye read on the whole board — one row per category, like a world-indices screen.</p>
+    <figure>
+      <div class="shot crop" style="aspect-ratio:1600/380;"><img src="04-wei.png" alt="Market Overview"></div>
+      <figcaption><b>Figure 5.</b> Per-category market count, 24h volume, average move, and the top market in each. <kbd>Enter</kbd> on a row drills into Most Active for that category.</figcaption>
+    </figure>
+  </div>
+
+  <!-- NEWS -->
+  <div class="fn">
+    <div class="fnhead"><span class="keycap">F5</span><h3>News <span class="mn">&nbsp;N</span></h3></div>
+    <p class="purpose">Headlines pulled from Google News through the local proxy.</p>
+    <figure>
+      <div class="shot"><img src="05-news.png" alt="News"></div>
+      <figcaption><b>Figure 6.</b> News, showing time, source, and headline. The default query covers prediction markets broadly.</figcaption>
+    </figure>
+    <ul class="uselist">
+      <li>Search any topic: <span class="cmd">N BITCOIN</span> or <span class="cmd">N fed rate decision</span>.</li>
+      <li><span class="cmd">N &lt;security&gt;</span> pulls news for a specific market using its title keywords.</li>
+      <li><kbd>Enter</kbd> or a click opens the article in a new tab. The list auto-refreshes.</li>
+    </ul>
+  </div>
+
+  <!-- SRCH -->
+  <div class="fn">
+    <div class="fnhead"><span class="keycap none">&mdash;</span><h3>Search <span class="mn">&nbsp;SRCH</span></h3></div>
+    <p class="purpose">Any free text that isn&rsquo;t a function runs a search across both venues — local markets
+    plus a live Polymarket lookup. Results behave like a Most Active list: select and <kbd>Enter</kbd> to open,
+    <kbd>A</kbd> to watch. Example: <span class="cmd">portugal croatia</span>.</p>
+  </div>
+
+  <h3 style="color:var(--amber);border-bottom:1px solid var(--amber-line);padding-bottom:4px;">B · Track</h3>
+
+  <!-- WATCH -->
+  <div class="fn">
+    <div class="fnhead"><span class="keycap">F6</span><h3>Watchlist <span class="mn">&nbsp;W</span></h3></div>
+    <p class="purpose">Your personal shortlist of markets, saved in the browser between sessions.</p>
+    <figure>
+      <div class="shot crop" style="aspect-ratio:1600/240;"><img src="06-watch.png" alt="Watchlist"></div>
+      <figcaption><b>Figure 7.</b> The watchlist adds bid and ask columns to the standard list. Build it by pressing <kbd>A</kbd> on rows in Most Active, Movers, Search, or Positions.</figcaption>
+    </figure>
+    <div class="keys"><b>Keys:</b> <kbd>A</kbd> add (from any list) · <kbd>X</kbd> remove · <kbd>Enter</kbd> open. Empty until you add something.</div>
+  </div>
+
+  <h3 style="color:var(--amber);border-bottom:1px solid var(--amber-line);padding-bottom:4px;">C · Analyze a market</h3>
+  <p class="small" style="margin-top:-4px;">These functions act on the <b>current security</b>. Reach them from any list with
+  <kbd>Enter</kbd>, or type e.g. <span class="cmd">GP K:KXNEXTAG-29-TBLA</span>.</p>
+
+  <!-- DES -->
+  <div class="fn">
+    <div class="fnhead"><span class="keycap">F9</span><h3>Description <span class="mn">&nbsp;DES</span></h3></div>
+    <p class="purpose">The hub for a single market — everything about it on one screen.</p>
+    <figure>
+      <div class="shot crop" style="aspect-ratio:1600/495;"><img src="08-des.png" alt="Description"></div>
+      <figcaption><b>Figure 8.</b> Title, venue, category and close date; the big last price with bid/ask/prev/change; volume, open interest and liquidity; the resolution <b>rules</b>; and <b>related</b> markets in the same event.</figcaption>
+    </figure>
+    <div class="keys"><b>Jump keys:</b> <kbd>G</kbd> Graph · <kbd>B</kbd> Book · <kbd>T</kbd> Ticket · <kbd>A</kbd> add to Watchlist. <kbd>Enter</kbd> on a related market opens it.</div>
+  </div>
+
+  <!-- GP -->
+  <div class="fn">
+    <div class="fnhead"><span class="keycap">F10</span><h3>Price Graph <span class="mn">&nbsp;GP</span></h3></div>
+    <p class="purpose">Price history for the current security, with a crosshair readout on hover.</p>
+    <figure>
+      <div class="shot"><img src="09-gp.png" alt="Price Graph"></div>
+      <figcaption><b>Figure 9.</b> A Kalshi market in candlestick mode over one month, with volume bars beneath. Polymarket markets render as a line.</figcaption>
+    </figure>
+    <div class="keys"><b>Keys:</b> <kbd>1</kbd> 1D · <kbd>W</kbd> 1W · <kbd>M</kbd> 1M · <kbd>A</kbd> ALL · <kbd>C</kbd> line/candle toggle (Kalshi). The chart auto-refreshes.</div>
+  </div>
+
+  <!-- BK -->
+  <div class="fn">
+    <div class="fnhead"><span class="keycap none">BK</span><h3>Order Book <span class="mn">&nbsp;BK</span></h3></div>
+    <p class="purpose">The depth of book — who&rsquo;s bidding and offering, and how much.</p>
+    <figure>
+      <div class="shot crop" style="aspect-ratio:1600/470;"><img src="10-book.png" alt="Order Book"></div>
+      <figcaption><b>Figure 10.</b> Bids (green) and asks (red), fifteen levels a side, with cumulative-depth bars behind each level. The mid price and spread sit up top; a totals line and timestamp run along the panel&rsquo;s bottom edge. Refreshes every few seconds.</figcaption>
+    </figure>
+    <div class="keys">Reach it with the <span class="mono">BK</span> button, from Description with <kbd>B</kbd>, or by typing <span class="cmd">BK &lt;security&gt;</span>. It also answers <span class="mono">ALLQ</span>.</div>
+  </div>
+
+  <h3 style="color:var(--amber);border-bottom:1px solid var(--amber-line);padding-bottom:4px;">D · Paper trade</h3>
+
+  <!-- TKT -->
+  <div class="fn">
+    <div class="fnhead"><span class="keycap">F8</span><h3>Order Ticket <span class="mn">&nbsp;TKT</span></h3></div>
+    <p class="purpose">Enter a simulated order for the current security.</p>
+    <figure>
+      <div class="shot crop" style="aspect-ratio:1600/335;"><img src="11-tkt.png" alt="Order Ticket"></div>
+      <figcaption><b>Figure 11.</b> Pick a side (YES/NO), action (BUY/SELL), quantity, and a limit price in cents. The ticket shows the live side quote and estimated cost; recent fills for the market list below.</figcaption>
+    </figure>
+    <ul class="uselist">
+      <li>Submit with <kbd>Enter</kbd> or the <span class="mono">SUBMIT&nbsp;&lt;GO&gt;</span> button.</li>
+      <li>Fills are checked against the live top of book: a <b>buy</b> fills only if your limit is at or above the best ask; a <b>sell</b> only at or below the best bid. Otherwise it&rsquo;s rejected as <span class="mono">OFF MARKET</span>.</li>
+      <li>A successful order reports <span class="mono">FILLED 200 @ 72.0</span> and updates your cash and positions.</li>
+    </ul>
+  </div>
+
+  <!-- POS -->
+  <div class="fn">
+    <div class="fnhead"><span class="keycap">F7</span><h3>Positions <span class="mn">&nbsp;POS</span></h3></div>
+    <p class="purpose">Your paper blotter, marked to the live market.</p>
+    <figure>
+      <div class="shot crop" style="aspect-ratio:1600/365;"><img src="07-pos.png" alt="Positions"></div>
+      <figcaption><b>Figure 12.</b> Cash, market value, total value and unrealized P&amp;L up top; then each position with side, quantity, average, last, value, and P&amp;L (which flashes as marks change). Fill history runs below.</figcaption>
+    </figure>
+    <div class="keys"><b>Keys:</b> <kbd>Enter</kbd> open the market&rsquo;s Description · <kbd>C</kbd> close the position at market · <kbd>A</kbd> add to watchlist.</div>
+  </div>
+
+  <h3 style="color:var(--amber);border-bottom:1px solid var(--amber-line);padding-bottom:4px;">E · Reference</h3>
+
+  <!-- HELP -->
+  <div class="fn">
+    <div class="fnhead"><span class="keycap">F1</span><h3>Terminal Guide <span class="mn">&nbsp;HELP</span></h3></div>
+    <p class="purpose">The built-in quick reference — the function list, keyboard map, and legal note, always a keystroke away.</p>
+    <figure>
+      <div class="shot crop" style="aspect-ratio:1600/540;"><img src="12-help.png" alt="Help"></div>
+      <figcaption><b>Figure 13.</b> The in-terminal guide (<kbd>F1</kbd>) mirrors much of this reference for when the PDF isn&rsquo;t at hand.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ============================ 6. WORKED EXAMPLE ============================ -->
+<section class="part">
+  <div class="kicker">Part 6</div>
+  <h2 class="sec"><span class="num">6.</span>&nbsp;A worked example</h2>
+  <hr class="sec-rule">
+  <p class="lead">Here is the whole terminal in one workflow — from spotting a market to placing a paper trade
+  and managing it — mostly without touching the mouse.</p>
+
+  <ol class="steps">
+    <li><b>See what&rsquo;s active.</b> Press <kbd>F2</kbd> for Most Active. Scan the board, or narrow it with
+      <span class="cmd">MOST POLITICS</span>.</li>
+    <li><b>Open a market.</b> Type its row number (or use <kbd>&uarr;</kbd>/<kbd>&darr;</kbd>) and press
+      <kbd>Enter</kbd> to load its Description (<span class="mono">DES</span>). Read the rules and the related markets.</li>
+    <li><b>Check the chart.</b> From Description press <kbd>G</kbd> for the Price Graph. Switch to a month with
+      <kbd>M</kbd> and candlesticks with <kbd>C</kbd> to see the recent range.</li>
+    <li><b>Read the book.</b> Press <kbd>B</kbd> for the Order Book and gauge the spread and the depth behind
+      the best bid and offer.</li>
+    <li><b>Place a paper order.</b> Press <kbd>T</kbd> for the Order Ticket. Buy 200 <b>YES</b> at the ask and
+      press <kbd>Enter</kbd> — the ticket reports <span class="mono">FILLED</span> and debits your cash.</li>
+    <li><b>Manage the position.</b> Press <kbd>F7</kbd> for Positions and watch the P&amp;L mark live. When
+      you&rsquo;re done, select the row and press <kbd>C</kbd> to close it at market.</li>
+  </ol>
+
+  <div class="box note">
+    <div class="lbl">Try it another way</div>
+    Every step above also works from the command line in security-first order. For example,
+    <span class="cmd">KXNEXTAG-29-TBLA GP</span> charts a market directly, and
+    <span class="cmd">KXNEXTAG-29-TBLA TKT</span> jumps straight to its ticket.
+  </div>
+</section>
+
+<!-- ============================ 7. TIPS & FAQ ============================ -->
+<section class="part">
+  <div class="kicker">Part 7</div>
+  <h2 class="sec"><span class="num">7.</span>&nbsp;Tips &amp; FAQ</h2>
+  <hr class="sec-rule">
+
+  <h3>Good to know</h3>
+  <ul class="uselist">
+    <li><b>Prices are probabilities in cents.</b> <span class="mono">45.5</span> means a 45.5% implied chance; a
+      YES contract settles at 100 if the event happens, 0 if it doesn&rsquo;t.</li>
+    <li><b>Data is delayed.</b> Quotes are cached for a few seconds and the board refreshes about every
+      10&nbsp;seconds — treat it as indicative, not a live trading feed.</li>
+    <li><b>Zoom anything.</b> <kbd>Ctrl</kbd>+<kbd>M</kbd> (or a double-click on the header) blows the active
+      panel up to full-screen and back.</li>
+    <li><b>Everything persists locally.</b> Your paper cash, positions, watchlist, and command history live in
+      the browser for <span class="mono">localhost:8787</span>.</li>
+  </ul>
+
+  <h3>FAQ</h3>
+  <p><b>How do I reset my paper account?</b> Clear the site data (local storage) for
+  <span class="mono">localhost:8787</span> in your browser. The account starts fresh at $10,000, and the
+  watchlist empties too.</p>
+  <p><b>A panel says <span class="mono">DATA UNAVAILABLE &mdash; RETRYING</span>.</b> The upstream API was briefly
+  unreachable. The terminal keeps retrying on its own; the venue dot in the status bar turns red until it
+  recovers.</p>
+  <p><b>What do the status-bar dots mean?</b> They show each venue&rsquo;s health and last response time —
+  green when the last fetch succeeded, red when it failed.</p>
+  <p><b>Why do some Kalshi charts show candles but Polymarket doesn&rsquo;t?</b> Kalshi provides
+  open/high/low/close candlestick history, so the Price Graph offers a candle mode
+  (<kbd>C</kbd>). Polymarket provides a price series, shown as a line.</p>
+
+  <div class="box warn" style="margin-top:20px;">
+    <div class="lbl">Disclaimer</div>
+    This is an educational, simulated-trading tool. All fills are paper — no real orders are placed and no
+    funds are at risk. Market data is sourced from the public Kalshi and Polymarket APIs and is delayed by
+    caching. Nothing here is financial advice. Prediction Market Terminal is not affiliated with, endorsed
+    by, or connected to Bloomberg&nbsp;L.P., Kalshi, or Polymarket.
+  </div>
+
+  <p class="small" style="text-align:center;margin-top:26px;color:var(--dim);">
+    Prediction Market Terminal · User Guide · Rev. 1.0 · July 2026
+  </p>
+</section>
+
+</body>
+</html>
