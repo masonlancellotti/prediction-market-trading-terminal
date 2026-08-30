@@ -30,6 +30,8 @@ chip whenever canned data is on screen. The same snapshot also serves **automati
 per request, as a fallback** when a live upstream times out or 5xxs, so a venue outage
 degrades to stale data instead of an empty panel.
 
+![Offline mode — full workspace from the recorded snapshot, SAMPLE DATA chip in the status bar](screenshots/08-offline-mode.png)
+
 ## Using the terminal
 
 Type a command in the top command line and press **Enter** (`<GO>`). Commands load into the
